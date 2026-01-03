@@ -1,0 +1,849 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kids Center with Abacus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #121212;
+      color: #EDEDED;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, #000000, #7e7c7b, #fffeff);
+      background-size: 400% 400%;
+      z-index: -1;
+      animation: gradientMove 15s infinite;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      background-color: rgba(34, 34, 34, 0.95);
+      padding: 25px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h2 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(45deg, #000000, #7e7c7b, #fffeff);
+      color: white;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      margin: 15px 0;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-4px);
+    }
+
+    .game-section {
+      background-color: rgba(42, 42, 42, 0.95);
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    #settings {
+      border: 3px solid #7e7c7b;
+      padding: 25px 25px 20px 25px;
+      border-radius: 10px;
+    }
+
+    #settings label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    #settings input[type=number],
+    #settings select {
+      background-color: #2a2a2a;
+      color: #fff;
+      border-radius: 10px;
+      border: 2px solid #444;
+      padding: 12px;
+      font-size: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+      height: 44px;
+      margin-bottom: 15px;
+    }
+
+    #settings input[type=number]:focus,
+    #settings select:focus {
+      outline: none;
+      border-color: #7e7c7b;
+      background-color: #3a3a3a;
+    }
+
+    .game-layout {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .left-side, .right-side {
+      flex: 1 1 45%;
+      min-width: 280px;
+    }
+
+    .problem {
+      font-size: 2.2rem;
+      margin: 20px 0;
+      word-break: break-word;
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f0f0f0;
+      user-select: none;
+    }
+
+    .timer {
+      font-size: 1.3rem;
+      margin: 10px 0;
+      border: 3px solid #7e7c7b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      max-width: fit-content;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .incorrect-answers {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      color: red;
+      text-align: left;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 51, 102, 0.8);
+      color: white;
+      border-radius: 0 0 15px 15px;
+    }
+
+    /* Canvas container styling */
+    #abacus-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      border: 3px solid #7e7c7b;
+      border-radius: 12px;
+      user-select: none;
+      touch-action: none; /* Prevent touch scrolling while interacting */
+      position: relative;
+    }
+
+    canvas {
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      max-width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      cursor: pointer;
+      touch-action: none; /* Prevent touch scrolling on canvas */
+      display: block;
+      margin: 0 auto;
+    }
+
+    #answer {
+      background-color: #2a2a2a;
+      color: #fff;
+      border-radius: 10px;
+      border: 2px solid #444;
+      padding: 12px;
+      font-size: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+      height: 44px;
+      margin-top: 10px;
+    }
+
+    #answer:focus {
+      outline: none;
+      border-color: #7e7c7b;
+      background-color: #3a3a3a;
+    }
+
+    @media (max-width: 640px) {
+      h2 {
+        font-size: 2rem;
+      }
+      .game-layout {
+        flex-direction: column;
+      }
+      .left-side, .right-side {
+        flex: 1 1 100%;
+        min-width: auto;
+      }
+      #abacus-container {
+        overflow-x: scroll;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="settings" class="game-section">
+      <h2>Kids Center</h2>
+      <label for="time">Time (minutes):</label>
+      <input type="number" id="time" value="1" min="1" />
+      <label for="questions">Number of Questions:</label>
+      <input type="number" id="questions" value="10" min="1" />
+      <label for="digitsPart1">Digits (Part 1):</label>
+      <select id="digitsPart1">
+        <option value="1">1 Digits</option>
+        <option value="2">2 Digits</option>
+        <option value="3">3 Digits</option>
+        <option value="4">4 Digits</option>
+        <option value="5">5 Digits</option>
+      </select>
+      <label for="digitsPart2">Digits (Part 2):</label>
+      <select id="digitsPart2">
+        <option value="1">1 Digits</option>
+        <option value="2">2 Digits</option>
+        <option value="3">3 Digits</option>
+        <option value="4">4 Digits</option>
+        <option value="5">5 Digits</option>
+      </select>
+      <label for="operationType">Operation:</label>
+      <select id="operationType">
+        <option value="multiplication">Multiplication</option>
+        <option value="division">Division</option>
+        <option value="both">Both</option>
+      </select>
+      <button class="btn w-full mt-6" id="start">Start Game</button>
+    </div>
+
+    <div id="game" class="game-section hidden">
+      <h2>Kids Center</h2>
+      <div class="game-layout">
+        <div class="left-side">
+          <div class="timer" aria-live="polite" aria-atomic="true">Time Left: <span id="time-left">0</span> sec</div>
+          <div id="abacus-container" aria-label="Interactive abacus counter" tabindex="0"></div>
+        </div>
+        <div class="right-side">
+          <div class="problem" id="problem" aria-live="polite" aria-atomic="true"></div>
+          <input type="number" id="answer" placeholder="Your Answer" aria-label="Answer input" />
+          <button class="btn w-full mt-4" id="submit">Submit Answer</button>
+          <button class="btn w-full mt-4" id="show-answer">Show Correct Answer</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="game-section hidden">
+      <h2>Game Over!</h2>
+      <p id="result-text"></p>
+      <p id="time-spent"></p>
+      <div id="incorrect-answers" class="incorrect-answers hidden" aria-live="polite" aria-atomic="true">
+        <h3>Incorrect Answers:</h3>
+        <ul id="incorrect-answers-list" class="list-disc pl-5"></ul>
+      </div>
+      <button class="btn w-full mt-4" id="restart">Restart</button>
+    </div>
+  </div>
+
+  <script>
+    // Abacus code (Thorsten Thormaehlen, 2013) integrated here
+
+    function UIElement(x, y, width, height, type, ref, subref, slotType) {
+      this.x = x;
+      this.y = y;
+      this.x2 = x + width;
+      this.y2 = y + height;
+      this.type = type; // 0 = node, 1 = slot, 2 connection
+      this.ref = ref;
+    }
+
+    function Bead() {
+      this.position = [0.0, 0.0];
+      this.value = 0;
+      this.active = false;
+      this.uniqueID = -1;
+    }
+
+    function AbacusCtrl(type) {
+      this.type = type; // 0 Japanese, 1 Chinese
+      
+      this.beadLines = 8
+      this.beadPerLine = (this.type == 0) ? 5 : 7;
+      this.beadSep = (this.type == 0) ? 3 : 4;
+      this.beadHeight = 40;
+      this.beadSpacing = 80;
+      this.beadWidth = 60;
+      this.nodes = new Array();
+      
+      this.init = function() {
+        this.nodes.length = 0;
+        var id = 0;
+        for(var i=0; i < this.beadLines; i++) {
+          for(var j=0; j < this.beadPerLine; j++) {
+            var bead = new Bead();
+            bead.position[0] = 580 - i * this.beadSpacing;
+            bead.position[1] = 60 + this.beadPerLine * this.beadHeight - j * this.beadHeight;
+            bead.value = 1;
+            if(j > this.beadSep) {
+              bead.position[1] = 60 + this.beadPerLine * this.beadHeight - (j * this.beadHeight + 2 * this.beadHeight);
+              bead.value = 5;
+            }
+            bead.uniqueID = id;
+            this.nodes.push(bead);
+            id++;
+          }
+        }
+      };
+      
+      this.getBeadsCount = function() {
+        return this.nodes.length;
+      };
+      
+      this.getBeadPositionX = function(nodeId) {
+        return this.nodes[nodeId].position[0];
+      };
+
+      this.getBeadPositionY = function(nodeId) {
+        return this.nodes[nodeId].position[1];
+      };
+      
+      this.activated = function(nodeId) {
+        var line = Math.floor(nodeId / this.beadPerLine);
+        var beadInLine = nodeId - line * this.beadPerLine;
+        
+        var active = this.nodes[nodeId].active;
+        this.nodes[nodeId].active = !active;
+        
+        var dir = 1;
+        if(beadInLine > this.beadSep) dir = -1;
+        
+        var offset = dir * (-1) * this.beadHeight ;
+        if (active) offset = dir * this.beadHeight;
+        this.nodes[nodeId].position[1] += offset;
+        
+        if (beadInLine <= this.beadSep) {
+          for (var j = 0; j < this.beadPerLine; j++) {
+            var n = line * this.beadPerLine + j;
+            if (j <= this.beadSep && j !== beadInLine) {
+              if ((!active && j > beadInLine) || (active && j < beadInLine)) {
+                if (this.nodes[n].active === active) {
+                  this.nodes[n].position[1] += offset;
+                  this.nodes[n].active = !this.nodes[n].active;
+                }
+              }
+
+            }
+          }
+        }else{
+          for (var j = 0; j < this.beadPerLine; j++) {
+            var n = line * this.beadPerLine + j;
+            if (j > this.beadSep && j !== beadInLine) {
+              if ((!active && j < beadInLine) || (active && j > beadInLine)) {
+                if (this.nodes[n].active === active) {
+                  this.nodes[n].position[1] += offset;
+                  this.nodes[n].active = !this.nodes[n].active;
+                }
+              }
+            }
+          }
+        }
+      };
+    }
+
+    function Abacus(parentDivId, type) {
+      var abacusCtrl = new  AbacusCtrl(type);
+      var canvas;
+      var divId = parentDivId;
+      var beadColor = "rgba(133, 178, 255, 1.0)";
+      var hooveredBeadColor = "rgba(170, 215, 255, 1.0)";
+      var hooveredElement = -1;
+      var hooveredBead = -1;
+      var uiElements = new Array();
+      var that = this;
+      var isDragging = false;
+      var dragBead = -1;
+      var dragStarted = false;
+      
+      this.init = function() {
+        
+        abacusCtrl.init();
+        
+        canvas = document.createElement('canvas');
+        if(!canvas) console.log("Abacus error: can not create a canvas element");
+        canvas.id = parentDivId + "_Abacus";
+        canvas.width = 40 + abacusCtrl.beadLines * abacusCtrl.beadSpacing;
+        canvas.height= 60 + (abacusCtrl.beadPerLine+2) * abacusCtrl.beadHeight;
+        var parent = document.getElementById(divId);
+        if(!parent) console.log("Abacus error: can not find an element with the given name: " + divId);
+        parent.appendChild(canvas);
+     
+        canvas.addEventListener('mousedown', canvasMouseDown);
+        canvas.addEventListener('mousemove', canvasMouseMove);
+        canvas.addEventListener('mouseup', canvasMouseUp);
+        canvas.addEventListener('mouseleave', canvasMouseUp);
+        canvas.addEventListener('touchstart', canvasTouchStart, {passive:false});
+        canvas.addEventListener('touchmove', canvasTouchMove, {passive:false});
+        canvas.addEventListener('touchend', canvasTouchEnd);
+        canvas.addEventListener('touchcancel', canvasTouchEnd);
+        
+        this.update();
+      };
+
+      function drawBead(nodeId, ctx) {
+          var nodePosX = abacusCtrl.getBeadPositionX(nodeId);
+          var nodePosY = abacusCtrl.getBeadPositionY(nodeId);
+          
+          var dn = new UIElement(nodePosX, nodePosY+2, abacusCtrl.beadWidth, abacusCtrl.beadHeight-4, 0, nodeId, 0, 0);
+
+          ctx.fillStyle = "rgba(60, 60, 60, 0.3)";
+          drawRoundRectFilled(ctx, dn.x+4, dn.y+4, dn.x2-dn.x, dn.y2-dn.y, 15);
+          ctx.fillStyle = beadColor;
+         
+          if(nodeId === hooveredBead) {
+            ctx.fillStyle=hooveredBeadColor;
+          } 
+          drawRoundRectFilled(ctx, dn.x, dn.y, dn.x2-dn.x, dn.y2-dn.y, 15);
+          ctx.fillStyle = "rgba(255, 255, 255, 1.0)";
+          
+        uiElements.push(dn);
+      }
+
+      function drawBeads(ctx) {
+        var count = abacusCtrl.getBeadsCount();
+        for (var i = 0; i < count; i++) {
+          drawBead(i, ctx);
+        }
+      }
+
+      this.update = function() {
+       
+        canvas.width = canvas.width;
+        
+        uiElements.length = 0;
+        var ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#000000';
+        
+        // draw frame
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 5;
+        for(var i=0; i < abacusCtrl.beadLines; i++) {
+          var x = -30 + abacusCtrl.beadLines * abacusCtrl.beadSpacing - i * abacusCtrl.beadSpacing;
+          var y = 20 + (abacusCtrl.beadPerLine+2) * abacusCtrl.beadHeight
+          ctx.beginPath();
+          ctx.moveTo(x, 20);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        for(var j=0; j < 3; j++) {
+          var y = 20;
+          if(j === 1) y = 20 + (abacusCtrl.beadPerLine - abacusCtrl.beadSep) * abacusCtrl.beadHeight;
+          if(j === 2) y = 20 + (abacusCtrl.beadPerLine+2) * abacusCtrl.beadHeight;
+          ctx.beginPath();
+          ctx.moveTo(20, y);
+          ctx.lineTo(640, y);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+        
+        // draws all nodes
+        drawBeads(ctx);
+        
+        // draw value
+        ctx.fillStyle = "rgba(0, 0, 0, 1.0)";
+        ctx.textAlign = 'center';
+        ctx.font = '20pt sans-serif';
+        var textY = 50 + (abacusCtrl.beadPerLine+2) * abacusCtrl.beadHeight;
+        for(var i=0; i < abacusCtrl.beadLines; i++) {
+          var textX = -30 + abacusCtrl.beadLines * abacusCtrl.beadSpacing - i * abacusCtrl.beadSpacing;
+          var valueSum = 0;
+          for(var j=0; j < abacusCtrl.beadPerLine; j++) {
+            var n = i * abacusCtrl.beadPerLine + j;
+            if(abacusCtrl.nodes[n].active) {
+              valueSum += abacusCtrl.nodes[n].value;
+            }
+          }
+          
+          var valueSting;
+          if(abacusCtrl.type === 0) {
+             valueSting = valueSum.toString(10);
+          }else{
+            valueSting = valueSum.toString(16);
+          }
+         
+          ctx.fillText(valueSting, textX, textY);
+        }
+      };
+      
+      function mouseOverElement(pos) {
+        var selectedElement = -1;
+        for (var n in uiElements) {
+          if (uiElements[n].type !== 2) {
+            if (uiElements[n].x - 1 < pos.x && 
+                uiElements[n].x2 + 1 > pos.x && 
+                uiElements[n].y - 1 < pos.y && 
+                uiElements[n].y2 + 1 > pos.y)
+            {
+              selectedElement = n;
+            }
+          } 
+        }
+        return selectedElement;
+      }
+      
+      function canvasMouseDown(event) {
+        var pos = getMouse(event);
+        
+        if (!event.altKey && event.button === 0) {
+          var selectedElement = mouseOverElement(pos);
+          if (selectedElement !== -1) {
+            if (uiElements[selectedElement].type === 0) {
+              dragBead = uiElements[selectedElement].ref;
+              isDragging = true;
+              dragStarted = false; // reset drag started flag
+              // Do NOT toggle bead here, wait for drag end to toggle
+            }
+          }
+        }
+        event.preventDefault();
+      }
+
+      function canvasMouseUp(event) {
+        if (isDragging && dragBead !== -1) {
+          if (!dragStarted) {
+            // If no drag movement, toggle bead on click
+            abacusCtrl.activated(dragBead);
+            if (typeof window.onAbacusBeadToggle === "function") {
+              window.onAbacusBeadToggle();
+            }
+          }
+          isDragging = false;
+          dragBead = -1;
+          dragStarted = false;
+          that.update();
+        }
+        event.preventDefault();
+      }
+
+      function canvasMouseMove(event) {
+        var pos = getMouse(event);
+
+        hooveredBead = -1;
+        var oldHooveredElement = hooveredElement;
+        hooveredElement = mouseOverElement(pos);
+
+        if (hooveredElement !== -1) {
+            hooveredBead = uiElements[hooveredElement].ref;
+        }
+        if (oldHooveredElement !== hooveredElement) that.update();
+
+        if (isDragging && dragBead !== -1) {
+          dragStarted = true; // mark drag started
+          // Do not toggle bead multiple times during drag
+        }
+        event.preventDefault();
+      }
+
+      // Touch event helpers
+      function getTouchPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var touch = e.touches[0];
+        return {
+          x: touch.clientX - rect.left,
+          y: touch.clientY - rect.top
+        };
+      }
+
+      function canvasTouchStart(e) {
+        e.preventDefault();
+        var pos = getTouchPos(e);
+        var selectedElement = mouseOverElement(pos);
+        if (selectedElement !== -1) {
+          dragBead = uiElements[selectedElement].ref;
+          isDragging = true;
+          dragStarted = false;
+          // Do NOT toggle bead here, wait for touchend to toggle if no drag
+        }
+      }
+
+      function canvasTouchMove(e) {
+        e.preventDefault();
+        var pos = getTouchPos(e);
+        hooveredBead = -1;
+        var oldHooveredElement = hooveredElement;
+        hooveredElement = mouseOverElement(pos);
+        if (hooveredElement !== -1) {
+          hooveredBead = uiElements[hooveredElement].ref;
+        }
+        if (oldHooveredElement !== hooveredElement) that.update();
+
+        if (isDragging && dragBead !== -1) {
+          dragStarted = true;
+        }
+      }
+
+      function canvasTouchEnd(e) {
+        e.preventDefault();
+        if (isDragging && dragBead !== -1) {
+          if (!dragStarted) {
+            abacusCtrl.activated(dragBead);
+            if (typeof window.onAbacusBeadToggle === "function") {
+              window.onAbacusBeadToggle();
+            }
+          }
+          isDragging = false;
+          dragBead = -1;
+          dragStarted = false;
+          that.update();
+        }
+      }
+
+      function getMouse(e) {
+        var element = canvas;
+        var offsetX = 0, offsetY = 0, mx, my;
+
+        if (element.offsetParent !== undefined) {
+          do {
+            offsetX += element.offsetLeft;
+            offsetY += element.offsetTop;
+          } while ((element = element.offsetParent));
+        }
+
+        mx = e.pageX - offsetX;
+        my = e.pageY - offsetY;
+
+        return {x: mx, y: my};
+      }
+
+      function drawRoundRectFilled(ctx, x, y, width, height, radius) {
+        var lineWidthBackup = ctx.lineWidth;
+        var strokeStyleBackup = ctx.strokeStyle;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = radius;
+        ctx.strokeRect(x+(radius/2),y+(radius/2), width-radius, height-radius);
+        ctx.fillRect(x+(radius/2),y+(radius/2), width-radius, height-radius);
+        ctx.lineWidth = lineWidthBackup;
+        ctx.strokeStyle = strokeStyleBackup;
+      }
+    }
+
+    // Main app logic
+
+    const settings = document.getElementById("settings");
+    const game = document.getElementById("game");
+    const result = document.getElementById("result");
+    const timeInput = document.getElementById("time");
+    const questionsInput = document.getElementById("questions");
+    const digitsPart1 = document.getElementById("digitsPart1");
+    const digitsPart2 = document.getElementById("digitsPart2");
+    const operationType = document.getElementById("operationType");
+    const timeLeftDisplay = document.getElementById("time-left");
+    const problemDisplay = document.getElementById("problem");
+    const answerInput = document.getElementById("answer");
+    const submitBtn = document.getElementById("submit");
+    const showAnswerBtn = document.getElementById("show-answer");
+
+    const resultText = document.getElementById("result-text");
+    const timeSpentDisplay = document.getElementById("time-spent");
+    const incorrectAnswersSection = document.getElementById("incorrect-answers");
+    const incorrectAnswersList = document.getElementById("incorrect-answers-list");
+    const restartBtn = document.getElementById("restart");
+    const abacusContainer = document.getElementById("abacus-container");
+
+    let timer, timeLeft, startTime;
+    let score = 0, totalQuestions, questionsAnswered = 0;
+    let incorrectAnswers = [];
+    let currentAnswer, currentProblem;
+    let abacusInstance;
+
+    function generateRandom(digits) {
+      if (digits <= 0) return 0;
+      const min = Math.pow(10, digits - 1);
+      const max = Math.pow(10, digits) - 1;
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Generate random number excluding 1
+    function generateRandomExcludeOne(digits) {
+      if (digits <= 0) return 0;
+      const min = Math.pow(10, digits - 1);
+      const max = Math.pow(10, digits) - 1;
+      let num;
+      do {
+        num = Math.floor(Math.random() * (max - min + 1)) + min;
+      } while (num === 1);
+      return num;
+    }
+
+    function nextProblem() {
+      // Use generateRandomExcludeOne to avoid 1 in operands
+      const n1 = generateRandomExcludeOne(+digitsPart1.value);
+      const n2 = generateRandomExcludeOne(+digitsPart2.value);
+      const type = operationType.value;
+
+      if (type === "multiplication" || (type === "both" && Math.random() < 0.5)) {
+        currentProblem = `${n1} × ${n2}`;
+        currentAnswer = n1 * n2;
+      } else {
+        currentProblem = `${n1 * n2} ÷ ${n1}`;
+        currentAnswer = n2;
+      }
+
+      problemDisplay.textContent = currentProblem;
+    }
+
+    function startGame() {
+      score = 0;
+      questionsAnswered = 0;
+      incorrectAnswers = [];
+      totalQuestions = +questionsInput.value;
+      timeLeft = +timeInput.value * 60;
+      startTime = Date.now();
+      settings.classList.add("hidden");
+      result.classList.add("hidden");
+      game.classList.remove("hidden");
+
+      // Clear previous abacus if any
+      abacusContainer.innerHTML = '';
+      abacusInstance = new Abacus("abacus-container", 0); // 0 = Japanese type
+      abacusInstance.init();
+
+      timeLeftDisplay.textContent = timeLeft;
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timeLeftDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+
+      nextProblem();
+      answerInput.value = '';
+      answerInput.focus();
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      game.classList.add("hidden");
+      result.classList.remove("hidden");
+      const spent = Math.floor((Date.now() - startTime) / 1000);
+      resultText.textContent = `You answered ${score} out of ${totalQuestions} questions correctly.`;
+      timeSpentDisplay.textContent = `Time Spent: ${Math.floor(spent / 60)}m ${spent % 60}s`;
+
+      if (incorrectAnswers.length > 0) {
+        incorrectAnswersSection.classList.remove("hidden");
+        incorrectAnswersList.innerHTML = "";
+        incorrectAnswers.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = `${item.problem} = ${item.correctAnswer}`;
+          incorrectAnswersList.appendChild(li);
+        });
+      } else {
+        incorrectAnswersSection.classList.add("hidden");
+        incorrectAnswersList.innerHTML = "";
+      }
+    }
+
+    document.getElementById("start").addEventListener("click", startGame);
+    restartBtn.addEventListener("click", () => {
+      result.classList.add("hidden");
+      settings.classList.remove("hidden");
+      incorrectAnswersList.innerHTML = "";
+      incorrectAnswersSection.classList.add("hidden");
+      answerInput.value = '';
+    });
+
+    submitBtn.addEventListener("click", () => {
+      processAnswer();
+    });
+    showAnswerBtn.addEventListener("click", () => {
+      answerInput.value = currentAnswer;
+    });
+
+    answerInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") submitBtn.click();
+    });
+
+    // New function to process answer and move on
+    function processAnswer() {
+      const userAnswer = parseInt(answerInput.value);
+      if (!isNaN(userAnswer)) {
+        if (userAnswer === currentAnswer) {
+          score++;
+        } else {
+          incorrectAnswers.push({ problem: currentProblem, correctAnswer: currentAnswer });
+        }
+      } else {
+        // If no answer entered, treat as incorrect (optional)
+        incorrectAnswers.push({ problem: currentProblem, correctAnswer: currentAnswer });
+      }
+      questionsAnswered++;
+      if (questionsAnswered >= totalQuestions) {
+        endGame();
+      } else {
+        answerInput.value = '';
+        nextProblem();
+        answerInput.focus();
+      }
+    }
+
+    // Called when abacus bead toggled
+    window.onAbacusBeadToggle = function() {
+      // Do NOT automatically move to next problem on bead toggle to prevent flipping during drag
+      // Instead, user must submit answer manually
+    };
+  </script>
+<script src="https://www.drv.tw/inc/wd.js?s=gmu29oxtxliys4rcqzavaq"></script></body>
+</html>
